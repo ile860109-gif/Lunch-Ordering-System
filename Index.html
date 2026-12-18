@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <base target="_top" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>公司訂餐</title>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+      :root {
+        --ink: #24312a;
+        --muted: #6a736e;
+        --paper: #fbfaf6;
+        --line: #e7e4db;
+        --brand: #176b4d;
+        --soft: #e9f3ea;
+        --warn: #9a4a25;
+        --shadow: 0 9px 28px #21312512;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f1ea;
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      #app {
+        max-width: 520px;
+        margin: auto;
+        min-height: 100vh;
+        background: var(--paper);
+      }
+      header {
+        padding: 22px 22px 14px;
+        background: linear-gradient(145deg, #195e48, #247b59);
+        color: #fff;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .sub {
+        opacity: 0.78;
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      button {
+        border: 0;
+        border-radius: 11px;
+        padding: 11px 14px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--brand);
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .ghost {
+        background: #ffffff22;
+        border: 1px solid #ffffff55;
+      }
+      .outline {
+        background: #fff;
+        color: var(--brand);
+        border: 1px solid #bed6c8;
+      }
+      .danger {
+        background: #fcebe5;
+        color: #a13c24;
+      }
+      .wrap {
+        padding: 18px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: var(--shadow);
+      }
+      .label {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .title {
+        font-size: 20px;
+        font-weight: 800;
+        margin: 3px 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .menu {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .menu:last-child {
+        border: 0;
+      }
+      .qty {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .qty button {
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        font-size: 18px;
+      }
+      .qty .minus {
+        background: #ecf1ed;
+        color: var(--brand);
+      }
+      .qty b {
+        min-width: 16px;
+        text-align: center;
+      }
+      .note {
+        width: 100%;
+        margin-top: 8px;
+        border: 1px solid #d8ddd8;
+        border-radius: 8px;
+        padding: 7px 9px;
+        font: inherit;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d8ddd8;
+        border-radius: 9px;
+        background: #fff;
+        font: inherit;
+      }
+      .form {
+        display: grid;
+        gap: 10px;
+      }
+      .form label {
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .form label input,
+      .form label select {
+        margin-top: 4px;
+      }
+      .pill {
+        display: inline-block;
+        border-radius: 99px;
+        background: var(--soft);
+        color: var(--brand);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 9px;
+      }
+      .bottom {
+        position: sticky;
+        bottom: 0;
+        padding: 12px 18px;
+        background: #fbfaf6ef;
+        border-top: 1px solid var(--line);
+      }
+      .bottom button {
+        width: 100%;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .tabs {
+        display: flex;
+        gap: 7px;
+        overflow: auto;
+        margin: 0 -2px 15px;
+      }
+      .tabs button {
+        white-space: nowrap;
+        background: #e8ece7;
+        color: var(--ink);
+        font-size: 13px;
+        padding: 8px 12px;
+      }
+      .tabs .active {
+        background: var(--brand);
+        color: #fff;
+      }
+      .admin h2 {
+        font-size: 18px;
+        margin: 22px 0 10px;
+      }
+      .table {
+        font-size: 13px;
+        overflow: auto;
+      }
+      .table table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .table td,
+      .table th {
+        padding: 7px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        white-space: nowrap;
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 45px 12px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        z-index: 5;
+        padding: 10px 15px;
+        background: #22332b;
+        color: #fff;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        max-width: 90%;
+        text-align: center;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: #19312588;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      .modal {
+        width: min(520px, 100%);
+        max-height: 90vh;
+        overflow: auto;
+        background: #fff;
+        border-radius: 18px;
+        padding: 20px;
+      }
+      .modal h2 {
+        margin-top: 0;
+      }
+      .right {
+        margin-left: auto;
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <header>
+        <div class="top">
+          <div>
+            <div class="brand" id="appName">公司訂餐</div>
+            <div class="sub" id="userName">正在驗證 LINE 身分…</div>
+          </div>
+          <button id="adminBtn" class="ghost hidden" onclick="openAdmin()">
+            後台
+          </button>
+        </div>
+      </header>
+      <div id="content" class="wrap">
+        <div class="empty">正在載入訂餐資料…</div>
+      </div>
+    </main>
+    <div id="toast" class="toast hidden"></div>
+    <div id="modal" class="overlay hidden">
+      <div class="modal" id="modalBody"></div>
+    </div>
+    <script>
+      let state = {
+        user: null,
+        settings: {},
+        campaigns: [],
+        stores: [],
+        myOrders: [],
+        token: "",
+        admin: null,
+      };
+      let cart = {};
+      const $ = (s) => document.querySelector(s),
+        esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+      // 填入 Apps Script 部署後的 /exec 網址。
+      const APPS_SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbzCSYvkvxStc4WLQwhENhF0-tNG6RQ__eGksLvwMXszwlxVKLJ47G9JxDuS2hjHN693/exec";
+      let bridgePort,
+        bridgeRequestId = 0;
+      const bridgePending = new Map();
+      function connectBridge() {
+        return new Promise((resolve, reject) => {
+          if (
+            !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(
+              APPS_SCRIPT_URL,
+            )
+          ) {
+            reject(new Error("請先設定 Apps Script 網頁應用程式網址。"));
+            return;
+          }
+          const frame = document.createElement("iframe");
+          frame.hidden = true;
+          frame.title = "訂餐系統連線";
+          const timer = setTimeout(() => {
+            window.removeEventListener("message", ready);
+            reject(new Error("無法連線後端，請確認部署及網站來源設定。"));
+          }, 30000);
+          function ready(event) {
+            if (
+              !event.data ||
+              event.data.type !== "meal-bridge-v1:ready" ||
+              !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(
+                event.origin,
+              )
+            )
+              return;
+            window.removeEventListener("message", ready);
+            const channel = new MessageChannel();
+            bridgePort = channel.port1;
+            bridgePort.onmessage = (e) => {
+              const m = e.data || {};
+              if (m.type === "meal-bridge-v1:connected") {
+                clearTimeout(timer);
+                resolve();
+                return;
+              }
+              const pending = bridgePending.get(m.id);
+              if (!pending) return;
+              bridgePending.delete(m.id);
+              clearTimeout(pending.timer);
+              m.ok
+                ? pending.resolve(m.value)
+                : pending.reject(new Error(m.error || "系統連線失敗。"));
+            };
+            bridgePort.start();
+            event.source.postMessage(
+              { type: "meal-bridge-v1:connect" },
+              event.origin,
+              [channel.port2],
+            );
+          }
+          window.addEventListener("message", ready);
+          frame.src = APPS_SCRIPT_URL;
+          document.body.appendChild(frame);
+        });
+      }
+      function bridgeCall(action, payload) {
+        return new Promise((resolve, reject) => {
+          const id = ++bridgeRequestId;
+          const timer = setTimeout(() => {
+            bridgePending.delete(id);
+            reject(new Error("後端連線逾時，請稍後再試。"));
+          }, 60000);
+          bridgePending.set(id, { resolve, reject, timer });
+          bridgePort.postMessage({ id, action, payload });
+        });
+      }
+      function server(action, payload = {}) {
+        return bridgeCall(action, { ...payload, token: state.token });
+      }
+      function toast(s) {
+        let e = $("#toast");
+        e.textContent = s;
+        e.classList.remove("hidden");
+        setTimeout(() => e.classList.add("hidden"), 2800);
+      }
+      function closeModal() {
+        $("#modal").classList.add("hidden");
+      }
+      function modal(html) {
+        $("#modalBody").innerHTML = html;
+        $("#modal").classList.remove("hidden");
+      }
+      async function start() {
+        try {
+          await connectBridge();
+          const config = await bridgeCall("config", {});
+          const liffId = config.liffId;
+          if (!liffId)
+            throw Error("尚未設定 LIFF_ID，請由管理員設定指令碼屬性。");
+          await liff.init({ liffId });
+          if (!liff.isLoggedIn()) {
+            liff.login();
+            return;
+          }
+          state.token = liff.getAccessToken();
+          const data = await server("bootstrap");
+          Object.assign(state, data);
+          $("#appName").textContent = data.settings["系統名稱"] || "公司訂餐";
+          $("#userName").textContent = data.user.name + " · " + data.user.group;
+          if (data.user.isAdmin) $("#adminBtn").classList.remove("hidden");
+          renderHome();
+        } catch (e) {
+          $("#content").innerHTML =
+            '<div class="empty">' + esc(e.message || "系統啟動失敗") + "</div>";
+        }
+      }
+    </script>
+    <script>
+      function renderHome() {
+        const today = new Date().toLocaleDateString("sv-SE", {
+          timeZone: "Asia/Taipei",
+        });
+        let cs = state.campaigns.filter(
+          (c) => c["開放狀態"] === "開放" || c["供餐日期"] >= today,
+        );
+        if (!cs.length) {
+          $("#content").innerHTML =
+            '<div class="empty">目前沒有可訂購的餐點。<br><span class="small">請等待管理員建立訂餐活動。</span></div>';
+          return;
+        }
+        $("#content").innerHTML =
+          '<div class="tabs">' +
+          cs
+            .map(
+              (c, i) =>
+                '<button class="' +
+                (!i ? "active" : "") +
+                '" onclick="selectCampaign(\'' +
+                c["訂餐ID"] +
+                "',this)\">" +
+                esc(c["供餐日期"]) +
+                "</button>",
+            )
+            .join("") +
+          '</div><div id="campaign"></div>';
+        selectCampaign(cs[0]["訂餐ID"], document.querySelector(".tabs button"));
+      }
+      function selectCampaign(id, btn) {
+        document
+          .querySelectorAll(".tabs button")
+          .forEach((x) => x.classList.remove("active"));
+        btn?.classList.add("active");
+        state.current = state.campaigns.find((c) => c["訂餐ID"] === id);
+        cart = {};
+        renderCampaign();
+      }
+      function renderCampaign() {
+        let c = state.current,
+          menu = c.menu || [],
+          old = state.myOrders.filter((o) => o["訂餐ID"] === c["訂餐ID"]);
+        let previous = old.length
+          ? '<section class="card"><div class="label">你目前的訂單</div>' +
+            old
+              .map(
+                (o) =>
+                  '<div class="row"><span>' +
+                  esc(o["品項名稱快照"]) +
+                  " × " +
+                  esc(o["數量"]) +
+                  (o["備註"] ? "　<small>" + esc(o["備註"]) + "</small>" : "") +
+                  "</span><span>NT$ " +
+                  Number(o["單價快照"]) * Number(o["數量"]) +
+                  "</span></div>",
+              )
+              .join("") +
+            '<button class="danger" style="margin-top:12px" onclick="cancelMine()">取消目前訂單</button><div class="small" style="margin-top:8px">重新送出餐點會取代目前訂單。</div></section>'
+          : "";
+        $("#campaign").innerHTML =
+          '<section class="card"><span class="pill">' +
+          esc(c["供餐日期"]) +
+          '</span><div class="title">' +
+          esc(c["店家名稱"]) +
+          '</div><div class="small">截止時間：' +
+          esc(c["截止時間"]) +
+          "　" +
+          esc(c["開放狀態"]) +
+          "</div></section>" +
+          previous +
+          (menu.length
+            ? '<section class="card"><div class="label">選擇餐點</div>' +
+              menu
+                .map(
+                  (m) =>
+                    '<div class="menu"><div class="row"><div><b>' +
+                    esc(m["品項名稱"]) +
+                    '</b><div class="small">' +
+                    (m["分類"] ? esc(m["分類"]) + " · " : "") +
+                    "NT$ " +
+                    Number(m["價格"]).toLocaleString() +
+                    '</div></div><div class="qty"><button class="minus" onclick="changeQty(\'' +
+                    m["菜單ID"] +
+                    '\',-1)">−</button><b id="q-' +
+                    m["菜單ID"] +
+                    '">0</b><button onclick="changeQty(\'' +
+                    m["菜單ID"] +
+                    '\',1)">＋</button></div></div><input class="note" id="n-' +
+                    m["菜單ID"] +
+                    '" placeholder="備註（選填）" oninput="setNote(\'' +
+                    m["菜單ID"] +
+                    "',this.value)\"></div>",
+                )
+                .join("") +
+              '</section><div class="bottom"><button onclick="submitOrder()">' +
+              (old.length ? "更新訂單" : "送出訂單") +
+              "</button></div>"
+            : '<div class="empty">此店家尚未設定可訂菜單。</div>');
+      }
+      function changeQty(id, d) {
+        cart[id] ??= { quantity: 0, note: "" };
+        cart[id].quantity = Math.max(0, cart[id].quantity + d);
+        $("#q-" + id).textContent = cart[id].quantity;
+      }
+      function setNote(id, n) {
+        cart[id] ??= { quantity: 0, note: "" };
+        cart[id].note = n;
+      }
+      async function submitOrder() {
+        const items = Object.entries(cart)
+          .filter(([, x]) => x.quantity)
+          .map(([menuId, x]) => ({ menuId, ...x }));
+        try {
+          const r = await server("saveOrder", {
+            campaignId: state.current["訂餐ID"],
+            items,
+          });
+          toast("訂單已送出（" + r.orderNo + "）");
+          const data = await server("bootstrap");
+          Object.assign(state, data);
+          cart = {};
+          renderCampaign();
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      async function cancelMine() {
+        if (!confirm("確定取消這份訂單？")) return;
+        try {
+          await server("cancelOrder", { campaignId: state.current["訂餐ID"] });
+          const data = await server("bootstrap");
+          Object.assign(state, data);
+          renderCampaign();
+          toast("訂單已取消");
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      async function openAdmin() {
+        try {
+          state.admin = await server("adminData");
+          renderAdmin();
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      function renderAdmin() {
+        let a = state.admin;
+        $("#content").innerHTML =
+          '<div class="admin"><div class="row"><h2>後台管理</h2><button class="outline" onclick="renderHome()">返回訂餐</button></div><div class="tabs"><button class="active" onclick="adminTab(\'campaign\',this)">每日訂餐</button><button onclick="adminTab(\'stores\',this)">店家／菜單</button><button onclick="adminTab(\'import\',this)">Excel 匯入</button></div><div id="adminPanel"></div></div>';
+        adminTab("campaign", document.querySelector(".tabs button"));
+      }
+      function adminTab(tab, b) {
+        document
+          .querySelectorAll(".admin .tabs button")
+          .forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        let a = state.admin,
+          p = $("#adminPanel");
+        if (tab === "campaign")
+          p.innerHTML =
+            '<button onclick="campaignForm()">＋ 建立／調整訂餐</button><h2>訂餐活動</h2>' +
+            table(
+              a.campaigns,
+              ["供餐日期", "店家名稱", "截止時間", "開放狀態"],
+              (c) =>
+                '<button class="outline" onclick="campaignForm(\'' +
+                c["訂餐ID"] +
+                '\')">編輯</button> <button class="outline" onclick="showSummary(\'' +
+                c["訂餐ID"] +
+                "')\">統計</button>",
+            );
+        else if (tab === "stores")
+          p.innerHTML =
+            '<button onclick="storeForm()">＋ 新增店家</button><h2>店家</h2>' +
+            table(
+              a.stores,
+              ["店家名稱", "電話", "啟用"],
+              (s) =>
+                '<button class="outline" onclick="storeForm(\'' +
+                s["店家ID"] +
+                "')\">編輯</button>",
+            ) +
+            '<h2>菜單</h2><button class="outline" onclick="menuForm()">＋ 新增品項</button>' +
+            table(
+              a.menu,
+              ["店家名稱", "分類", "品項名稱", "價格", "啟用"],
+              (m) =>
+                '<button class="outline" onclick="menuForm(\'' +
+                m["菜單ID"] +
+                "')\">編輯</button>",
+            );
+        else
+          p.innerHTML =
+            '<section class="card"><h2>匯入 Excel 菜單</h2><p class="small">欄位：分類、品項名稱（或品項）、價格、啟用。資料將以新增方式匯入。</p><div class="form"><label>店家<select id="importStore">' +
+            a.stores
+              .filter((s) => s["啟用"] === "是")
+              .map(
+                (s) =>
+                  '<option value="' +
+                  s["店家ID"] +
+                  '">' +
+                  esc(s["店家名稱"]) +
+                  "</option>",
+              )
+              .join("") +
+            '</select></label><input type="file" accept=".xlsx,.xls,.csv" onchange="readExcel(this)"></div></section>';
+      }
+      function table(rows, cols, actions) {
+        if (!rows.length) return '<div class="empty">尚無資料</div>';
+        return (
+          '<div class="table"><table><thead><tr>' +
+          cols.map((c) => "<th>" + c + "</th>").join("") +
+          "<th></th></tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                "<tr>" +
+                cols.map((c) => "<td>" + esc(r[c]) + "</td>").join("") +
+                "<td>" +
+                actions(r) +
+                "</td></tr>",
+            )
+            .join("") +
+          "</tbody></table></div>"
+        );
+      }
+      function campaignForm(id) {
+        let c = state.admin.campaigns.find((x) => x["訂餐ID"] === id) || {},
+          stores = state.admin.stores.filter((s) => s["啟用"] === "是");
+        modal(
+          '<h2>設定每日訂餐</h2><div class="form"><label>供餐日期<input id="fdate" type="date" value="' +
+            esc(
+              c["供餐日期"] ||
+                new Date().toLocaleDateString("sv-SE", {
+                  timeZone: "Asia/Taipei",
+                }),
+            ) +
+            '"></label><label>店家<select id="fstore">' +
+            stores
+              .map(
+                (s) =>
+                  '<option value="' +
+                  s["店家ID"] +
+                  '" ' +
+                  (s["店家ID"] === c["店家ID"] ? "selected" : "") +
+                  ">" +
+                  esc(s["店家名稱"]) +
+                  "</option>",
+              )
+              .join("") +
+            '</select></label><label>截止時間<input id="fdeadline" type="time" value="' +
+            esc(
+              c["截止時間"] || state.admin.settings["預設截止時間"] || "10:30",
+            ) +
+            '"></label><label><input id="fopen" type="checkbox" ' +
+            (!id || c["開放狀態"] === "開放" ? "checked" : "") +
+            '> 開放訂購</label><button onclick="saveCampaign()">儲存</button><button class="outline" onclick="closeModal()">取消</button></div>',
+        );
+      }
+      async function saveCampaign() {
+        try {
+          await server("saveCampaign", {
+            date: $("#fdate").value,
+            storeId: $("#fstore").value,
+            deadline: $("#fdeadline").value,
+            open: $("#fopen").checked,
+          });
+          closeModal();
+          await openAdmin();
+          toast("訂餐設定已儲存");
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      function storeForm(id) {
+        let s = state.admin.stores.find((x) => x["店家ID"] === id) || {};
+        modal(
+          "<h2>" +
+            (id ? "編輯" : "新增") +
+            '店家</h2><div class="form"><label>店家名稱<input id="sname" value="' +
+            esc(s["店家名稱"] || "") +
+            '"></label><label>電話<input id="sphone" value="' +
+            esc(s["電話"] || "") +
+            '"></label><label>地址<input id="saddress" value="' +
+            esc(s["地址"] || "") +
+            '"></label><label><input id="senabled" type="checkbox" ' +
+            (!id || s["啟用"] === "是" ? "checked" : "") +
+            "> 啟用</label><button onclick=\"saveStore('" +
+            (id || "") +
+            "')\">儲存</button></div>",
+        );
+      }
+      async function saveStore(id) {
+        try {
+          await server("saveStore", {
+            id,
+            name: $("#sname").value,
+            phone: $("#sphone").value,
+            address: $("#saddress").value,
+            enabled: $("#senabled").checked,
+          });
+          closeModal();
+          await openAdmin();
+          toast("店家已儲存");
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      function menuForm(id) {
+        let m = state.admin.menu.find((x) => x["菜單ID"] === id) || {};
+        modal(
+          "<h2>" +
+            (id ? "編輯" : "新增") +
+            '品項</h2><div class="form"><label>店家<select id="mstore">' +
+            state.admin.stores
+              .map(
+                (s) =>
+                  '<option value="' +
+                  s["店家ID"] +
+                  '" ' +
+                  (s["店家ID"] === m["店家ID"] ? "selected" : "") +
+                  ">" +
+                  esc(s["店家名稱"]) +
+                  "</option>",
+              )
+              .join("") +
+            '</select></label><label>分類<input id="mcat" value="' +
+            esc(m["分類"] || "") +
+            '"></label><label>品項名稱<input id="mname" value="' +
+            esc(m["品項名稱"] || "") +
+            '"></label><label>價格<input id="mprice" type="number" min="0" value="' +
+            esc(m["價格"] || "") +
+            '"></label><label><input id="menabled" type="checkbox" ' +
+            (!id || m["啟用"] === "是" ? "checked" : "") +
+            "> 啟用</label><button onclick=\"saveMenu('" +
+            (id || "") +
+            "')\">儲存</button></div>",
+        );
+      }
+      async function saveMenu(id) {
+        try {
+          await server("saveMenu", {
+            id,
+            storeId: $("#mstore").value,
+            category: $("#mcat").value,
+            name: $("#mname").value,
+            price: $("#mprice").value,
+            enabled: $("#menabled").checked,
+          });
+          closeModal();
+          await openAdmin();
+          toast("品項已儲存");
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      function readExcel(input) {
+        let f = input.files[0];
+        if (!f) return;
+        let reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            let wb = XLSX.read(e.target.result, { type: "array" }),
+              arr = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {
+                defval: "",
+              });
+            let rows = arr.map((r) => ({
+              category: r["分類"] || "",
+              name: r["品項名稱"] || r["品項"] || "",
+              price: r["價格"],
+              enabled: !["否", "N", "0", false].includes(r["啟用"]),
+            }));
+            modal(
+              "<h2>確認匯入</h2><p>共 " +
+                rows.length +
+                " 筆，將新增至選定店家。</p>" +
+                table(
+                  rows.slice(0, 10),
+                  ["category", "name", "price"],
+                  () => "",
+                ) +
+                '<div class="small">僅預覽前 10 筆。</div><br><button onclick="confirmImport()">確認匯入</button><button class="outline" onclick="closeModal()">取消</button>',
+            );
+            state.importRows = rows;
+            state.importStore = $("#importStore").value;
+          } catch (err) {
+            toast("無法讀取檔案：" + err.message);
+          }
+        };
+        reader.readAsArrayBuffer(f);
+      }
+      async function confirmImport() {
+        try {
+          let r = await server("importMenu", {
+            storeId: state.importStore,
+            rows: state.importRows,
+          });
+          closeModal();
+          await openAdmin();
+          toast("已匯入 " + r.count + " 個品項");
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      async function showSummary(id) {
+        try {
+          let r = await server("orderSummary", { campaignId: id });
+          state.summaryLines = r.lines;
+          modal(
+            "<h2>訂餐統計</h2><h3>店家下單彙總</h3>" +
+              table(
+                r.summary,
+                ["name", "price", "quantity", "notes"],
+                () => "",
+              ) +
+              "<h3>訂購明細</h3>" +
+              table(
+                r.lines,
+                ["姓名", "組別", "品項名稱快照", "數量", "備註"],
+                (o) =>
+                  '<button class="outline" onclick="adminEditOrder(\'' +
+                  id +
+                  "','" +
+                  o["LINE ID"] +
+                  '\')">調整</button> <button class="danger" onclick="adminCancel(\'' +
+                  id +
+                  "','" +
+                  o["LINE ID"] +
+                  "')\">取消</button>",
+              ) +
+              '<button class="outline" onclick="closeModal()">關閉</button>',
+          );
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      async function adminCancel(campaignId, lineId) {
+        if (!confirm("確定取消此同事的整筆訂單？")) return;
+        try {
+          await server("cancelOrder", { campaignId, targetLineId: lineId });
+          closeModal();
+          await openAdmin();
+          toast("已取消同事訂單");
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      function adminEditOrder(campaignId, lineId) {
+        let c = state.admin.campaigns.find((x) => x["訂餐ID"] === campaignId),
+          old = state.summaryLines.filter((x) => x["LINE ID"] === lineId),
+          byMenu = {};
+        old.forEach(
+          (x) =>
+            (byMenu[x["菜單ID"]] = {
+              quantity: Number(x["數量"]),
+              note: x["備註"] || "",
+            }),
+        );
+        state.adminCart = byMenu;
+        state.adminTarget = lineId;
+        modal(
+          '<h2>管理員調整訂單</h2><p class="small">重新儲存會取代此同事的原訂單。</p><div class="card">' +
+            c.menu
+              .map((m) => {
+                let x = byMenu[m["菜單ID"]] || { quantity: 0, note: "" };
+                return (
+                  '<div class="menu"><div class="row"><span><b>' +
+                  esc(m["品項名稱"]) +
+                  "</b><br><small>NT$ " +
+                  esc(m["價格"]) +
+                  '</small></span><div class="qty"><button class="minus" onclick="adminQty(\'' +
+                  m["菜單ID"] +
+                  '\',-1)">−</button><b id="aq-' +
+                  m["菜單ID"] +
+                  '">' +
+                  x.quantity +
+                  "</b><button onclick=\"adminQty('" +
+                  m["菜單ID"] +
+                  '\',1)">＋</button></div></div><input class="note" value="' +
+                  esc(x.note) +
+                  '" placeholder="備註（選填）" oninput="adminNote(\'' +
+                  m["菜單ID"] +
+                  "',this.value)\"></div>"
+                );
+              })
+              .join("") +
+            "</div><button onclick=\"saveAdminOrder('" +
+            campaignId +
+            '\')">儲存調整</button><button class="outline" onclick="closeModal()">取消</button>',
+        );
+      }
+      function adminQty(id, d) {
+        state.adminCart[id] ??= { quantity: 0, note: "" };
+        state.adminCart[id].quantity = Math.max(
+          0,
+          state.adminCart[id].quantity + d,
+        );
+        $("#aq-" + id).textContent = state.adminCart[id].quantity;
+      }
+      function adminNote(id, n) {
+        state.adminCart[id] ??= { quantity: 0, note: "" };
+        state.adminCart[id].note = n;
+      }
+      async function saveAdminOrder(campaignId) {
+        try {
+          let items = Object.entries(state.adminCart)
+            .filter(([, x]) => x.quantity)
+            .map(([menuId, x]) => ({ menuId, ...x }));
+          await server("saveOrder", {
+            campaignId,
+            targetLineId: state.adminTarget,
+            items,
+          });
+          closeModal();
+          await openAdmin();
+          toast("同事訂單已調整");
+        } catch (e) {
+          toast(e.message);
+        }
+      }
+      start();
+    </script>
+  </body>
+</html>
