@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-Hant">
   <head>
     <base target="_top" />
@@ -10,6 +10,12 @@
     <title>公司訂餐</title>
     <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
         --ink: #24312a;
@@ -274,6 +280,323 @@
         font-size: 12px;
         color: var(--muted);
       }
+      /* UI001：深色介面、黃色重點與適合手機操作的卡片。 */
+      :root {
+        --ink: #fff;
+        --muted: #a3a8b0;
+        --paper: #0e0f11;
+        --line: #2e3238;
+        --brand: #ffc72c;
+        --soft: #24272d;
+        --shadow: none;
+      }
+      html {
+        color-scheme: dark;
+      }
+      body {
+        background: #08090a;
+        font-family: "Noto Sans TC", system-ui, sans-serif;
+      }
+      #app {
+        max-width: 520px;
+        background: var(--paper);
+        padding-bottom: 82px;
+      }
+      header {
+        padding: 20px 20px 6px;
+        background: transparent;
+      }
+      .brand {
+        color: var(--brand);
+        font:
+          28px/1.2 "Kaushan Script",
+          cursive;
+      }
+      .sub {
+        color: var(--muted);
+        opacity: 1;
+      }
+      .wrap {
+        padding: 14px 16px 24px;
+      }
+      button {
+        background: var(--brand);
+        color: #111214;
+        border-radius: 999px;
+        min-height: 44px;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      .ghost,
+      .outline {
+        background: #24272d;
+        color: #fff;
+        border: 1px solid #3a3f46;
+      }
+      .danger {
+        background: #3a2525;
+        color: #ffb3a8;
+      }
+      .card {
+        background: #1a1c21;
+        border: 1px solid #24272d;
+        border-radius: 18px;
+        box-shadow: none;
+      }
+      .title {
+        font-size: 27px;
+        font-weight: 900;
+      }
+      .label {
+        color: var(--muted);
+      }
+      .pill {
+        background: var(--brand);
+        color: #111214;
+      }
+      .tabs {
+        scrollbar-width: none;
+      }
+      .tabs button {
+        background: #24272d;
+        color: #c9cdd3;
+      }
+      .tabs .active {
+        background: var(--brand);
+        color: #111214;
+      }
+      input,
+      select,
+      .note {
+        background: #121316;
+        color: #fff;
+        border: 1px solid #3a3f46;
+        border-radius: 12px;
+        min-height: 44px;
+      }
+      input[type="checkbox"] {
+        width: auto;
+        min-height: 0;
+        accent-color: #ffc72c;
+      }
+      .bottom {
+        position: sticky;
+        bottom: 68px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 -16px;
+        padding: 12px 16px;
+        background: #1a1c21;
+        border-color: var(--line);
+      }
+      .bottom button {
+        width: auto;
+        flex: 1;
+      }
+      .bottom-summary {
+        min-width: 100px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .bottom-summary strong {
+        display: block;
+        color: var(--brand);
+        font-size: 20px;
+      }
+      .qty {
+        gap: 8px;
+      }
+      .qty button {
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        font-size: 20px;
+      }
+      .qty .minus {
+        background: #24272d;
+        color: #fff;
+        border: 1px solid #3a3f46;
+      }
+      .table {
+        background: #1a1c21;
+        border-radius: 16px;
+        padding: 5px;
+      }
+      .table td,
+      .table th {
+        border-color: var(--line);
+      }
+      .admin h2 {
+        margin-top: 20px;
+      }
+      .overlay {
+        background: #000b;
+      }
+      .modal {
+        background: #1a1c21;
+        border: 1px solid #34383f;
+      }
+      .toast {
+        background: #33363b;
+        bottom: 90px;
+      }
+      .greeting {
+        font-size: 20px;
+        font-weight: 900;
+        margin: 2px 0 14px;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        min-height: 172px;
+        padding: 20px;
+      }
+      .hero:after {
+        content: "🍱";
+        position: absolute;
+        right: -6px;
+        bottom: -20px;
+        width: 148px;
+        height: 148px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #24272d;
+        font-size: 64px;
+      }
+      .hero > * {
+        position: relative;
+        z-index: 1;
+      }
+      .hero .title {
+        max-width: 70%;
+        overflow-wrap: anywhere;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .metric {
+        background: #1a1c21;
+        border-radius: 16px;
+        padding: 12px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .metric span {
+        display: block;
+        color: var(--brand);
+        font-size: 19px;
+      }
+      .section-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 16px 0 10px;
+      }
+      .section-heading h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .menu-card {
+        background: #1a1c21;
+        border: 1px solid #24272d;
+        border-radius: 18px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .menu-art {
+        height: 76px;
+        background: #24272d;
+        display: grid;
+        place-items: center;
+        color: #777f89;
+        font-size: 28px;
+      }
+      .menu-body {
+        padding: 12px;
+      }
+      .menu-name {
+        min-height: 45px;
+        overflow-wrap: anywhere;
+        font-weight: 700;
+      }
+      .menu-price {
+        color: var(--brand);
+        font-weight: 900;
+        font-size: 17px;
+        margin: 6px 0;
+      }
+      .menu-card .qty {
+        justify-content: space-between;
+      }
+      .menu-card .note {
+        font-size: 13px;
+        padding: 8px;
+      }
+      .order-card .row + .row {
+        margin-top: 8px;
+      }
+      .site-nav {
+        position: fixed;
+        z-index: 4;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(520px, 100%);
+        display: flex;
+        background: #121316;
+        border-top: 1px solid #2e3238;
+        padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+      }
+      .site-nav button {
+        flex: 1;
+        display: grid;
+        justify-items: center;
+        gap: 1px;
+        color: #a3a8b0;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 3px;
+      }
+      .site-nav button.active {
+        color: #ffc72c;
+        font-weight: 700;
+      }
+      .site-nav svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .site-nav.hidden {
+        display: none;
+      }
+      @media (max-width: 340px) {
+        .menu-grid {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -292,6 +615,24 @@
       <div id="content" class="wrap">
         <div class="empty">正在載入訂餐資料…</div>
       </div>
+      <nav id="siteNav" class="site-nav hidden" aria-label="主要導覽">
+        <button id="navHome" onclick="renderHome()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="12" rx="2" />
+            <path d="M3 12h18M12 7v12" /></svg
+          >今日訂餐
+        </button>
+        <button id="navOrders" onclick="renderMyOrders()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /></svg
+          >我的訂單
+        </button>
+        <button id="navAdmin" class="hidden" onclick="openAdmin()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg
+          >後台
+        </button>
+      </nav>
     </main>
     <div id="toast" class="toast hidden"></div>
     <div id="modal" class="overlay hidden">
@@ -425,9 +766,10 @@
           state.token = liff.getAccessToken();
           const data = await server("bootstrap");
           Object.assign(state, data);
-          $("#appName").textContent = data.settings["系統名稱"] || "公司訂餐";
+          $("#appName").textContent = "Lunch Time";
           $("#userName").textContent = data.user.name + " · " + data.user.group;
-          if (data.user.isAdmin) $("#adminBtn").classList.remove("hidden");
+          if (data.user.isAdmin) $("#navAdmin").classList.remove("hidden");
+          $("#siteNav").classList.remove("hidden");
           renderHome();
         } catch (e) {
           $("#content").innerHTML =
@@ -437,19 +779,24 @@
     </script>
     <script>
       function renderHome() {
+        setNav("navHome");
         const today = new Date().toLocaleDateString("sv-SE", {
           timeZone: "Asia/Taipei",
         });
-        let cs = state.campaigns.filter(
-          (c) => c["開放狀態"] === "開放" || c["供餐日期"] >= today,
-        );
+        let cs = state.campaigns
+          .filter((c) => c["開放狀態"] === "開放" || c["供餐日期"] >= today)
+          .sort((a, b) =>
+            String(a["供餐日期"]).localeCompare(String(b["供餐日期"])),
+          );
         if (!cs.length) {
           $("#content").innerHTML =
             '<div class="empty">目前沒有可訂購的餐點。<br><span class="small">請等待管理員建立訂餐活動。</span></div>';
           return;
         }
         $("#content").innerHTML =
-          '<div class="tabs">' +
+          '<div class="greeting">' +
+          esc(state.user.name) +
+          '，今天想吃什麼？</div><div class="tabs">' +
           cs
             .map(
               (c, i) =>
@@ -472,13 +819,27 @@
         btn?.classList.add("active");
         state.current = state.campaigns.find((c) => c["訂餐ID"] === id);
         cart = {};
+        state.myOrders
+          .filter((o) => o["訂餐ID"] === id)
+          .forEach((o) => {
+            cart[o["菜單ID"]] = {
+              quantity: Number(o["數量"]),
+              note: o["備註"] || "",
+            };
+          });
         renderCampaign();
       }
+      function setNav(id) {
+        document
+          .querySelectorAll(".site-nav button")
+          .forEach((b) => b.classList.remove("active"));
+        $("#" + id).classList.add("active");
+      }
       function renderCampaign() {
-        let c = state.current,
+        const c = state.current,
           menu = c.menu || [],
           old = state.myOrders.filter((o) => o["訂餐ID"] === c["訂餐ID"]);
-        let previous = old.length
+        const previous = old.length
           ? '<section class="card"><div class="label">你目前的訂單</div>' +
             old
               .map(
@@ -487,58 +848,160 @@
                   esc(o["品項名稱快照"]) +
                   " × " +
                   esc(o["數量"]) +
-                  (o["備註"] ? "　<small>" + esc(o["備註"]) + "</small>" : "") +
-                  "</span><span>NT$ " +
+                  (o["備註"]
+                    ? '<div class="small">' + esc(o["備註"]) + "</div>"
+                    : "") +
+                  "</span><strong>$" +
                   Number(o["單價快照"]) * Number(o["數量"]) +
-                  "</span></div>",
+                  "</strong></div>",
               )
               .join("") +
             '<button class="danger" style="margin-top:12px" onclick="cancelMine()">取消目前訂單</button><div class="small" style="margin-top:8px">重新送出餐點會取代目前訂單。</div></section>'
           : "";
         $("#campaign").innerHTML =
-          '<section class="card"><span class="pill">' +
+          '<section class="card hero"><span class="pill">' +
           esc(c["供餐日期"]) +
           '</span><div class="title">' +
           esc(c["店家名稱"]) +
-          '</div><div class="small">截止時間：' +
-          esc(c["截止時間"]) +
-          "　" +
+          '</div><div class="small">' +
           esc(c["開放狀態"]) +
-          "</div></section>" +
+          " · " +
+          esc(c["截止時間"]) +
+          " 截止</div></section>" +
           previous +
           (menu.length
-            ? '<section class="card"><div class="label">選擇餐點</div>' +
+            ? '<div class="section-heading"><h2>✦ 今日菜單</h2><span class="small">選擇數量並填寫備註</span></div><section class="menu-grid">' +
               menu
-                .map(
-                  (m) =>
-                    '<div class="menu"><div class="row"><div><b>' +
+                .map((m) => {
+                  const id = m["菜單ID"],
+                    item = cart[id] || { quantity: 0, note: "" };
+                  return (
+                    '<div class="menu-card"><div class="menu-art" aria-hidden="true">🍱</div><div class="menu-body"><div class="menu-name">' +
                     esc(m["品項名稱"]) +
-                    '</b><div class="small">' +
-                    (m["分類"] ? esc(m["分類"]) + " · " : "") +
-                    "NT$ " +
+                    "</div>" +
+                    (m["分類"]
+                      ? '<div class="small">' + esc(m["分類"]) + "</div>"
+                      : "") +
+                    '<div class="menu-price">$' +
                     Number(m["價格"]).toLocaleString() +
-                    '</div></div><div class="qty"><button class="minus" onclick="changeQty(\'' +
-                    m["菜單ID"] +
+                    "</div>" +
+                    '<div class="qty"><button class="minus" aria-label="減少' +
+                    esc(m["品項名稱"]) +
+                    '數量" onclick="changeQty(\'' +
+                    id +
                     '\',-1)">−</button><b id="q-' +
-                    m["菜單ID"] +
-                    '">0</b><button onclick="changeQty(\'' +
-                    m["菜單ID"] +
-                    '\',1)">＋</button></div></div><input class="note" id="n-' +
-                    m["菜單ID"] +
+                    id +
+                    '">' +
+                    item.quantity +
+                    "</b>" +
+                    '<button aria-label="增加' +
+                    esc(m["品項名稱"]) +
+                    '數量" onclick="changeQty(\'' +
+                    id +
+                    "',1)\">＋</button></div>" +
+                    '<input class="note" id="n-' +
+                    id +
+                    '" aria-label="' +
+                    esc(m["品項名稱"]) +
+                    '備註" value="' +
+                    esc(item.note) +
                     '" placeholder="備註（選填）" oninput="setNote(\'' +
-                    m["菜單ID"] +
-                    "',this.value)\"></div>",
-                )
+                    id +
+                    "',this.value)\"></div></div>"
+                  );
+                })
                 .join("") +
-              '</section><div class="bottom"><button onclick="submitOrder()">' +
+              '</section><div class="bottom"><div class="bottom-summary"><span id="cartCount">尚未選擇餐點</span><strong id="cartTotal">$0</strong></div><button onclick="submitOrder()">' +
               (old.length ? "更新訂單" : "送出訂單") +
               "</button></div>"
             : '<div class="empty">此店家尚未設定可訂菜單。</div>');
+        updateCartSummary();
+      }
+      function updateCartSummary() {
+        if (!$("#cartCount")) return;
+        let quantity = 0,
+          total = 0;
+        (state.current.menu || []).forEach((m) => {
+          const n = cart[m["菜單ID"]]?.quantity || 0;
+          quantity += n;
+          total += n * Number(m["價格"]);
+        });
+        $("#cartCount").textContent = quantity
+          ? "共 " + quantity + " 份"
+          : "尚未選擇餐點";
+        $("#cartTotal").textContent = "$" + total.toLocaleString();
+      }
+      function renderMyOrders() {
+        setNav("navOrders");
+        const groups = {};
+        state.myOrders.forEach((order) => {
+          (groups[order["訂餐ID"]] ||= []).push(order);
+        });
+        const ids = Object.keys(groups).sort((a, b) =>
+          String(groups[b][0]["供餐日期"]).localeCompare(
+            String(groups[a][0]["供餐日期"]),
+          ),
+        );
+        $("#content").innerHTML =
+          '<div class="brand">My Orders</div><h1>我的訂單</h1>' +
+          (ids.length
+            ? ids
+                .map((id) => {
+                  const lines = groups[id],
+                    campaign = state.campaigns.find((c) => c["訂餐ID"] === id),
+                    total = lines.reduce(
+                      (sum, x) =>
+                        sum + Number(x["單價快照"]) * Number(x["數量"]),
+                      0,
+                    );
+                  return (
+                    '<section class="card"><div class="row"><span class="pill">' +
+                    esc(lines[0]["供餐日期"]) +
+                    "</span><strong>$" +
+                    total.toLocaleString() +
+                    "</strong></div>" +
+                    "<h2>" +
+                    esc(campaign?.["店家名稱"] || "訂餐紀錄") +
+                    "</h2>" +
+                    lines
+                      .map(
+                        (x) =>
+                          '<div class="row"><span>' +
+                          esc(x["品項名稱快照"]) +
+                          " × " +
+                          esc(x["數量"]) +
+                          (x["備註"]
+                            ? '<div class="small">' + esc(x["備註"]) + "</div>"
+                            : "") +
+                          "</span><span>$" +
+                          Number(x["單價快照"]) * Number(x["數量"]) +
+                          "</span></div>",
+                      )
+                      .join("") +
+                    (campaign
+                      ? '<button class="outline" style="margin-top:14px" onclick="openOrderCampaign(\'' +
+                        id +
+                        "')\">查看訂餐</button>"
+                      : "") +
+                    "</section>"
+                  );
+                })
+                .join("")
+            : '<div class="empty">目前沒有訂餐紀錄。</div>');
+      }
+      function openOrderCampaign(id) {
+        renderHome();
+        const button = Array.from(
+          document.querySelectorAll("#content .tabs button"),
+        ).find((b) => b.getAttribute("onclick").includes(id));
+        if (button) selectCampaign(id, button);
+        else toast("此訂餐目前無法開啟。");
       }
       function changeQty(id, d) {
         cart[id] ??= { quantity: 0, note: "" };
         cart[id].quantity = Math.max(0, cart[id].quantity + d);
         $("#q-" + id).textContent = cart[id].quantity;
+        updateCartSummary();
       }
       function setNote(id, n) {
         cart[id] ??= { quantity: 0, note: "" };
@@ -583,6 +1046,7 @@
         }
       }
       function renderAdmin() {
+        setNav("navAdmin");
         let a = state.admin;
         $("#content").innerHTML =
           '<div class="admin"><div class="row"><h2>後台管理</h2><button class="outline" onclick="renderHome()">返回訂餐</button></div><div class="tabs"><button class="active" onclick="adminTab(\'campaign\',this)">每日訂餐</button><button onclick="adminTab(\'stores\',this)">店家／菜單</button><button onclick="adminTab(\'import\',this)">Excel 匯入</button></div><div id="adminPanel"></div></div>';
